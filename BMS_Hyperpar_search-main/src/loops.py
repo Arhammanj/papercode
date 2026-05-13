@@ -19,6 +19,7 @@ def train(
     max_steps: Optional[int] = float("inf"),
     n_episodes_evaluate_agent: Optional[int] = 100,
     freq_episodes_evaluate_agent: int = 200,
+    report_interval: int = 100,
 ) -> None:
 
     # Tensorborad log writer
@@ -33,6 +34,7 @@ def train(
     avg_q_per_episode = []
     avg_max_q_per_episode = []
     steps_per_episode = []
+    report_interval = max(1, int(report_interval))
     #global_step_counter = 0
 
     for i in tqdm(range(0, n_episodes)):
@@ -87,6 +89,18 @@ def train(
         operation_cost_per_episode.append(op_cost)
         avg_q_per_episode.append(float(np.mean(q_means)))
         avg_max_q_per_episode.append(float(np.mean(q_maxes)))
+
+        if (i + 1) % report_interval == 0 or (i + 1) == n_episodes:
+            start_idx = max(0, i + 1 - report_interval)
+            batch_rewards = reward_per_episode[start_idx:i + 1]
+            batch_costs = operation_cost_per_episode[start_idx:i + 1]
+            print(
+                f"Episode {i + 1}/{n_episodes} | "
+                f"batch_reward_mean={np.mean(batch_rewards):.4f} | "
+                f"batch_cost_mean={np.mean(batch_costs):.4f} | "
+                f"last_reward={rewards:.4f} | "
+                f"epsilon={agent.epsilon:.4f}"
+            )
 
         #steps_per_episode.append(steps)
 
